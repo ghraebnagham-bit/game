@@ -1,0 +1,103 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transportation Heroes</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { background-color: #f0f9ff; font-family: 'Comic Sans MS', sans-serif; }
+        .btn-hover:hover { transform: scale(1.05); transition: transform 0.2s; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4">
+
+    <!-- شاشة الترحيب -->
+    <div id="start-screen" class="bg-white p-8 rounded-3xl shadow-2xl border-4 border-blue-200 w-full max-w-lg text-center">
+        <h1 class="text-4xl font-bold text-blue-600 mb-2">Transportation Heroes</h1>
+        <p class="text-lg text-blue-400 mb-6 font-semibold">By T. Nagham Ghraeb</p>
+        <input type="text" id="student-name" placeholder="Enter your name" class="w-full p-4 mb-4 border-2 border-blue-200 rounded-xl text-center text-xl">
+        <button onclick="startGame()" class="bg-green-500 hover:bg-green-600 text-white font-bold py-4 px-8 rounded-2xl text-xl w-full">Start Game</button>
+    </div>
+
+    <!-- شاشة اللعبة -->
+    <div id="game-screen" class="bg-white p-8 rounded-3xl shadow-2xl border-4 border-blue-200 w-full max-w-2xl text-center hidden">
+        <h2 id="welcome-message" class="text-2xl text-blue-600 mb-4"></h2>
+        <div class="mb-4">Score: <span id="score" class="font-bold text-blue-500">0</span></div>
+        <div id="emoji-display" class="text-[120px] mb-4"></div>
+        <div id="feedback" class="h-12 mb-4 text-xl font-bold"></div>
+        <div id="options" class="grid grid-cols-2 gap-4"></div>
+    </div>
+
+    <!-- شاشة النهاية -->
+    <div id="end-screen" class="bg-white p-8 rounded-3xl shadow-2xl border-4 border-blue-200 w-full max-w-lg text-center hidden">
+        <h2 class="text-3xl font-bold text-blue-600 mb-4">Well Done!</h2>
+        <p id="final-score" class="text-2xl mb-6"></p>
+        <button onclick="location.reload()" class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-4 px-8 rounded-2xl text-xl">Play Again</button>
+    </div>
+
+    <script>
+        const vehicles = [
+            { word: "bus", emoji: "🚌" }, { word: "bike", emoji: "🚲" },
+            { word: "van", emoji: "🚐" }, { word: "taxi", emoji: "🚕" }, { word: "car", emoji: "🚗" }
+        ];
+
+        let score = 0, currentVehicle = null, remainingVehicles = [], playerName = "";
+
+        function startGame() {
+            playerName = document.getElementById('student-name').value || "Hero";
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('game-screen').classList.remove('hidden');
+            document.getElementById('welcome-message').textContent = "Welcome, " + playerName + "!";
+            remainingVehicles = [...vehicles];
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            if (remainingVehicles.length === 0) {
+                document.getElementById('game-screen').classList.add('hidden');
+                document.getElementById('end-screen').classList.remove('hidden');
+                document.getElementById('final-score').textContent = playerName + ", your total score is " + score + "/" + vehicles.length + "!";
+                return;
+            }
+
+            const randomIndex = Math.floor(Math.random() * remainingVehicles.length);
+            currentVehicle = remainingVehicles.splice(randomIndex, 1)[0];
+            document.getElementById('emoji-display').textContent = currentVehicle.emoji;
+            document.getElementById('feedback').textContent = "";
+
+            let choices = [currentVehicle.word];
+            while (choices.length < 4) {
+                let random = vehicles[Math.floor(Math.random() * vehicles.length)].word;
+                if (!choices.includes(random)) choices.push(random);
+            }
+            choices.sort(() => Math.random() - 0.5);
+
+            const optionsEl = document.getElementById('options');
+            optionsEl.innerHTML = "";
+            choices.forEach(choice => {
+                const btn = document.createElement('button');
+                btn.className = "bg-blue-500 hover:bg-blue-600 text-white text-xl font-bold py-4 rounded-2xl transition-all";
+                btn.textContent = choice.toLowerCase();
+                btn.onclick = () => checkAnswer(choice);
+                optionsEl.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(choice) {
+            if (choice === currentVehicle.word) {
+                score++;
+                document.getElementById('score').textContent = score;
+                document.getElementById('feedback').innerHTML = '<span class="text-green-500">Correct! 🎉</span>';
+                setTimeout(loadQuestion, 1000);
+            } else {
+                document.getElementById('feedback').innerHTML = '<span class="text-red-500">Try again! 😅</span>';
+            }
+        }
+    </script>
+</body>
+</html>
+
+```
